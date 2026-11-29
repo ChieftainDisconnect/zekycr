@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+contracts/out/
+contracts/cache/
+contracts/broadcast/
+contracts/lib/
+api/node_modules/
+radar/out/*.md
+**/__pycache__/
+*.pyc
+web/factory-artifact.json
+.DS_Store

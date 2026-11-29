@@ -1,0 +1,1196 @@
+<!-- free signals: https://194-242-56-10.sslip.io/m/gh -->
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>NOTCH ($NTCH) — Admin Takip Paneli</title>
+  <link rel="icon" type="image/svg+xml" href="./logo.svg" />
+  <style>
+    :root {
+      --paper: #f3ede2;
+      --paper-2: #e8dfd0;
+      --paper-3: #fbf8f2;
+      --ink: #191512;
+      --ink-soft: #5c5248;
+      --rule: #c8bca8;
+      --rule-strong: #191512;
+      --sell: #b3261e;
+      --notch: #b3261e;
+      --sell-bg: rgba(179, 38, 30, 0.10);
+      --buy: #264c3a;
+      --buy-bg: rgba(38, 76, 58, 0.12);
+      --hold: #9c650a;
+      --hold-bg: rgba(156, 101, 10, 0.12);
+      --mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+      --display: "Arial Black", "Helvetica Neue", Impact, system-ui, sans-serif;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background-color: var(--paper);
+      background-image: linear-gradient(to bottom, rgba(25, 21, 18, 0.025) 1px, transparent 1px);
+      background-size: 100% 30px;
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 1280px; margin: 0 auto; padding: 18px 20px 64px; }
+    .head { border-top: 3px solid var(--rule-strong); border-bottom: 3px solid var(--rule-strong); padding: 12px 0 14px; margin-bottom: 18px; }
+    .head-meta {
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+      font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-soft);
+      border-bottom: 1px solid var(--rule); padding-bottom: 8px; margin-bottom: 10px;
+    }
+    .head-row { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px; }
+    .title-block h1 { margin: 0; font-family: var(--display); font-size: clamp(32px, 5vw, 54px); line-height: 0.92; letter-spacing: 0.04em; text-transform: uppercase; }
+    .title-block h1 span { color: var(--sell); }
+    .title-sub { margin-top: 6px; font-family: var(--mono); font-size: 12px; color: var(--ink-soft); }
+    .head-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .mode-badge { font-family: var(--mono); font-size: 11px; font-weight: 700; padding: 6px 10px; border: 2px solid var(--buy); color: var(--buy); background: var(--buy-bg); text-transform: uppercase; }
+    .mode-badge.demo { border-color: var(--hold); color: var(--hold); background: var(--hold-bg); }
+    .btn { font-family: var(--mono); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; padding: 8px 13px; border: 2px solid var(--ink); background: var(--paper-3); color: var(--ink); cursor: pointer; text-decoration: none; display: inline-block; }
+    .btn:hover { background: var(--paper-2); }
+    .btn-buy { background: var(--buy); border-color: var(--buy); color: #f6f4ee; }
+    .btn-buy:hover { background: #1e3d2f; }
+    .btn-primary { background: var(--notch); border-color: var(--notch); color: #f6f4ee; }
+    .btn-primary:hover { background: #8f1d17; }
+
+    .rpc-bar { background: var(--paper-3); border: 2px solid var(--rule-strong); padding: 14px 16px; margin-bottom: 18px; }
+    .rpc-grid { display: grid; grid-template-columns: 1.25fr 1.25fr 1.15fr 0.7fr auto; gap: 10px; align-items: end; }
+    .verifier-grid { display: grid; grid-template-columns: 1.15fr 1.15fr auto; gap: 10px; align-items: end; }
+    .verifier-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .field { min-width: 0; }
+    .field label { display: block; font-family: var(--mono); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-soft); margin-bottom: 4px; }
+    input[type="text"], input[type="password"], input[type="number"], select { width: 100%; font-family: var(--mono); font-size: 12px; padding: 8px 10px; border: 2px solid var(--ink); background: var(--paper); color: var(--ink); }
+    input:focus, select:focus { outline: none; background: #fff; }
+    .rpc-msg { margin-top: 8px; font-family: var(--mono); font-size: 11px; color: var(--ink-soft); word-break: break-word; }
+    .rpc-msg.err { color: var(--sell); font-weight: 700; }
+    .rpc-msg.ok { color: var(--buy); font-weight: 700; }
+
+    .kpi-rail { display: grid; grid-template-columns: repeat(6, 1fr); border: 2px solid var(--rule-strong); background: var(--paper-3); margin-bottom: 18px; }
+    .kpi { padding: 12px 12px 10px; border-right: 1px solid var(--rule); }
+    .kpi:last-child { border-right: none; }
+    .kpi-label { font-family: var(--mono); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-soft); }
+    .kpi-val { font-family: var(--mono); font-size: 18px; font-weight: 700; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
+    .kpi-val.buy { color: var(--buy); }
+    .kpi-val.sell { color: var(--sell); }
+    .kpi-val.hold { color: var(--hold); }
+    .kpi-sub { font-family: var(--mono); font-size: 10px; color: var(--ink-soft); }
+
+    .dist-bar-wrap { margin-bottom: 18px; background: var(--paper-3); border: 2px solid var(--rule-strong); padding: 12px 16px; }
+    .dist-head { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
+    .dist-track { display: flex; height: 16px; border: 2px solid var(--ink); overflow: hidden; background: var(--paper-2); }
+    .seg { height: 100%; }
+    .dist-legend { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 8px; font-family: var(--mono); font-size: 11px; }
+    .dot { display: inline-block; width: 9px; height: 9px; margin-right: 5px; vertical-align: middle; }
+
+    .nav-strip { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; border-bottom: 2px solid var(--rule-strong); margin-bottom: 14px; }
+    .tabs { display: flex; gap: 0; flex-wrap: wrap; }
+    .tab { font-family: var(--mono); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; padding: 10px 14px; border: 2px solid var(--rule-strong); border-bottom: none; margin-right: -2px; background: var(--paper-2); color: var(--ink-soft); cursor: pointer; }
+    .tab.active { background: var(--paper-3); color: var(--ink); position: relative; top: 2px; padding-bottom: 12px; }
+
+    .tools-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+    .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+    .chip { font-family: var(--mono); font-size: 11px; font-weight: 700; padding: 6px 10px; border: 1px solid var(--ink); background: var(--paper); color: var(--ink); cursor: pointer; text-transform: uppercase; }
+    .chip.active { background: var(--ink); color: var(--paper-3); }
+    .chip.buy.active { background: var(--buy); border-color: var(--buy); color: #fff; }
+    .chip.sell.active { background: var(--sell); border-color: var(--sell); color: #fff; }
+    .chip.hold.active { background: var(--hold); border-color: var(--hold); color: #fff; }
+
+    .search-sort { display: flex; gap: 8px; align-items: center; }
+    .search-sort input { width: 200px; }
+    .search-sort select { width: 190px; }
+
+    .table-box { background: var(--paper-3); border: 2px solid var(--rule-strong); overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 12px; }
+    thead th { text-align: left; padding: 10px 12px; font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-soft); background: var(--paper-2); border-bottom: 2px solid var(--rule-strong); white-space: nowrap; }
+    th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
+    tbody td { padding: 11px 12px; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+    tbody tr:hover { background: rgba(232, 223, 208, 0.45); }
+
+    .addr-main { font-weight: 700; color: var(--ink); }
+    .addr-sub { font-size: 11px; color: var(--ink-soft); margin-top: 2px; }
+    .addr-link { color: var(--ink); text-decoration: none; border-bottom: 1px dotted var(--ink-soft); }
+    .addr-link:hover { color: var(--sell); }
+    .tag { display: inline-block; font-size: 10px; font-weight: 700; padding: 3px 7px; border: 1.5px solid; text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap; }
+    .tag-buy { color: var(--buy); border-color: var(--buy); background: var(--buy-bg); }
+    .tag-sell { color: var(--sell); border-color: var(--sell); background: var(--sell-bg); }
+    .tag-hold { color: var(--hold); border-color: var(--hold); background: var(--hold-bg); }
+    .tag-me { color: var(--ink); border-color: var(--ink); background: var(--paper-2); }
+    .pos { color: var(--buy); font-weight: 700; }
+    .neg { color: var(--sell); font-weight: 700; }
+    .zero { color: var(--ink-soft); }
+    .mini-bar { width: 80px; height: 6px; background: var(--paper-2); display: inline-block; vertical-align: middle; margin-left: 6px; }
+    .mini-fill { height: 100%; background: var(--ink); }
+    .mini-fill.buy { background: var(--buy); }
+    .mini-fill.sell { background: var(--sell); }
+    .edit-btn { font-family: var(--mono); font-size: 10px; padding: 2px 6px; border: 1px solid var(--rule-strong); background: var(--paper); cursor: pointer; margin-left: 6px; }
+
+    .split-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 18px; }
+    .mini-panel { background: var(--paper-3); border: 2px solid var(--rule-strong); padding: 14px 16px; }
+    .mini-panel h3 { margin: 0 0 10px; font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; padding-bottom: 8px; border-bottom: 1px solid var(--rule); display: flex; justify-content: space-between; }
+    .mini-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px dashed var(--rule); font-family: var(--mono); font-size: 12px; }
+    .mini-row:last-child { border-bottom: none; }
+
+    .badge-studio { padding: 18px; background: var(--paper-3); border: 2px solid var(--rule-strong); display: none; }
+    .code-box { font-family: var(--mono); font-size: 12px; background: #fff; border: 1px solid var(--rule-strong); padding: 10px; margin: 12px 0; overflow-x: auto; white-space: nowrap; }
+
+    .batch-span { grid-column: span 2; }
+    @media (max-width: 1040px) {
+      .rpc-grid { grid-template-columns: 1fr 1fr; }
+      .verifier-grid { grid-template-columns: 1fr; }
+      .batch-span { grid-column: auto; }
+      .kpi-rail { grid-template-columns: repeat(3, 1fr); }
+      .split-cards { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .rpc-grid { grid-template-columns: 1fr; }
+      .kpi-rail { grid-template-columns: repeat(2, 1fr); }
+      .verifier-actions .btn { flex: 1 1 auto; text-align: center; }
+    }
+    .admin-gate {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px;
+    }
+    .gate-card {
+      max-width: 520px; width: 100%; background: var(--paper-3); border: 3px solid var(--rule-strong); padding: 28px;
+    }
+    .gate-kicker {
+      font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--notch); border-bottom: 1px solid var(--rule); padding-bottom: 8px; margin-bottom: 16px;
+    }
+    .gate-card h2 { margin: 0 0 8px; font-family: var(--display); font-size: 26px; letter-spacing: 0.02em; }
+    .gate-card p { margin: 0 0 14px; font-size: 14px; color: var(--ink-soft); }
+    .gate-meta {
+      font-family: var(--mono); font-size: 11px; background: var(--paper); border: 1px solid var(--rule-strong);
+      padding: 10px 12px; margin-bottom: 16px; word-break: break-all; color: var(--ink);
+    }
+    .gate-status { font-family: var(--mono); font-size: 12px; margin-top: 12px; min-height: 18px; color: var(--ink-soft); }
+    .gate-status.err { color: var(--notch); font-weight: 700; }
+    .gate-status.ok { color: var(--buy); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div id="adminGate" class="admin-gate">
+    <div class="gate-card">
+      <div class="gate-kicker">NOTCH ($NTCH) · SADECE ADMİN ERİŞİMİ</div>
+      <div style="display:flex; align-items:center; gap:12px; margin-bottom:14px;">
+        <img src="./logo.svg" alt="NOTCH Logo" width="52" height="52" style="border:2px solid var(--ink); display:block;" />
+        <h2>Admin Takip Paneli</h2>
+      </div>
+      <p>
+        Bu panel yalnızca <strong>Base Mainnet</strong> üzerindeki <code>BuilderGiftVault</code> kontrat sahibi (<strong>owner</strong>) cüzdanı ile açılır. Giriş için ücretsiz bir sahiplik imzası istenir (0 TL, gas yok).
+      </p>
+      <div class="gate-meta">
+        DOĞRULAMA KONTRATI: 0xa9af4c22e4ecdf6caee7be61aabd250c9d956314<br/>
+        AĞ: Base Mainnet (Chain ID: 8453)
+      </div>
+      <button class="btn btn-primary" id="adminUnlockBtn" style="width:100%; padding:12px;">
+        Kontrat Sahibi Cüzdanı Bağla &amp; İmzala
+      </button>
+      <div style="margin-top:10px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <a href="./index.html" class="btn" style="font-size:11px; padding:6px 10px;">← Ana Sayfaya Dön</a>
+        <span style="font-family:var(--mono); font-size:10px; color:var(--ink-soft);">Coinbase Wallet / Rabby / MetaMask</span>
+      </div>
+      <div class="gate-status" id="gateStatus"></div>
+    </div>
+  </div>
+
+  <div class="wrap" id="adminShell" style="display:none;">
+    <header class="head">
+      <div class="head-meta">
+        <span>NOTCH ($NTCH) · BASE MAINNET (8453) · ADMİN OTURUMU DOĞRULANDI</span>
+        <span>UNISWAP %1 ÜCRET: %15 KALICI YAKIM · %85 CÜZDANIN</span>
+      </div>
+      <div class="head-row">
+        <div class="title-block" style="display:flex; align-items:center; gap:14px;">
+          <img src="./logo.svg" alt="NOTCH Logo" width="58" height="58" style="border:2px solid var(--ink); display:block;" />
+          <div>
+            <h1>NOTCH <span>ADMİN PANELİ</span></h1>
+            <div class="title-sub">Benim cüzdanım · Canlı yakım sayacı · Gönderilen hediyeler · Kim sattı / Kim daha çok aldı · README rozeti</div>
+          </div>
+        </div>
+        <div class="head-actions">
+          <span class="mode-badge demo" id="modeBadge">CANLI HAZIR</span>
+          <button class="btn" id="exportCsvBtn">CSV İndir</button>
+          <a href="./index.html" class="btn">Ana Sayfa</a>
+          <button class="btn btn-primary" id="lockAdminBtn">Kilitle</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="rpc-bar">
+      <div class="rpc-grid">
+        <div class="field">
+          <label>NotchToken Kontrat Adresi (Base)</label>
+          <input type="text" id="tokenAddrInput" placeholder="0x... (deploy sonrası yapıştır)" />
+        </div>
+        <div class="field">
+          <label>Benim Cüzdanım (%85 Ücret + LP)</label>
+          <input type="text" id="myWalletInput" placeholder="0x... (kendi cüzdan adresin)" />
+        </div>
+        <div class="field">
+          <label>BuilderGiftVault (3M Kasa)</label>
+          <input type="text" id="giftVaultInput" placeholder="0x... (BuilderGiftVault)" />
+        </div>
+        <div class="field">
+          <label>Başlangıç Bloğu</label>
+          <input type="number" id="fromBlockInput" placeholder="ör. 24000000" />
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-buy" id="syncBaseBtn">Base'den Canlı Çek</button>
+          <button class="btn" id="loadDemoBtn">Örnek</button>
+        </div>
+      </div>
+      <div class="rpc-msg" id="rpcMsg">
+        Deploy sonrası <b>NotchToken</b> ve <b>kendi cüzdan adresini</b> girip "Base'den Canlı Çek" dediğinde tüm transferleri ve <code>0x000...000</code> yakımlarını ücretsiz Base RPC'den (0 TL) canlı çeker.
+      </div>
+    </section>
+
+    <section class="rpc-bar" style="border-color: var(--notch);">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <div style="font-family:var(--mono); font-size:11px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:var(--notch);">
+          GİTHUB OAUTH VERİFİER KURULUMU (0 ETH · SADECE ADMİN)
+        </div>
+        <div style="font-family:var(--mono); font-size:11px; color:var(--ink-soft);" id="curVerifierLabel">
+          Mevcut Verifier: okunuyor...
+        </div>
+      </div>
+      <div class="verifier-grid">
+        <div class="field">
+          <label>Yeni Boş Verifier Adresi (Kontrata Yazılacak)</label>
+          <input type="text" id="newVerifierAddr" placeholder="0x... (Aşağıdaki tuşla yerelde üret)" />
+        </div>
+        <div class="field">
+          <label>VERIFIER_PRIVATE_KEY (Sadece Cloudflare Secrets'a Yapıştır — 0 ETH)</label>
+          <input type="password" id="newVerifierPk" placeholder="Üretilince burada görünür (tarayıcı dışına çıkmaz)" readonly />
+        </div>
+        <div class="verifier-actions">
+          <button class="btn" id="genVerifierBtn" type="button">0-ETH Anahtar Üret</button>
+          <button class="btn" id="copyVerifierPkBtn" type="button">Key Kopyala</button>
+          <button class="btn" id="toggleVerifierPkBtn" type="button">Göster</button>
+          <button class="btn btn-primary" id="setVerifierBtn" type="button">Kontrata Tanıt (setVerifier)</button>
+        </div>
+      </div>
+      <div class="rpc-msg" id="verifierMsg">
+        Bu anahtar tamamen senin cihazının RAM'inde üretilir ve içinde 0 ETH bulunur. 1) <b>0-ETH Anahtar Üret</b> → 2) <b>Key Kopyala</b> (Cloudflare <code>VERIFIER_PRIVATE_KEY</code> için) → 3) <b>Kontrata Tanıt</b> (Coinbase Wallet'ta onayla).
+      </div>
+    </section>
+
+    <section class="rpc-bar" style="border-color: var(--buy);">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <div style="font-family:var(--mono); font-size:11px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:var(--buy);">
+          TOPLU $NTCH GÖNDERİCİ (DEV CÜZDANINDAN · HER ADRESE 200 $NTCH)
+        </div>
+        <div style="font-family:var(--mono); font-size:11px; color:var(--ink-soft);" id="batchSummaryLabel">
+          0 geçerli adres · 0 $NTCH
+        </div>
+      </div>
+      <div class="verifier-grid">
+        <div class="field batch-span">
+          <label>Alıcı Base/EVM Adresleri (Alt alta yapıştır — geçersiz ve tekrar edenler otomatik temizlenir)</label>
+          <textarea id="batchAddrInput" rows="4" placeholder="0x... (her satıra bir 0x adresi yapıştır)" style="width:100%; font-family:var(--mono); font-size:12px; padding:8px 10px; border:2px solid var(--ink); background:var(--paper); color:var(--ink); resize:vertical;"></textarea>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+            <div class="field">
+              <label>Baz Miktar ($NTCH)</label>
+              <input type="number" id="batchAmountInput" value="200" min="1" max="10000" />
+            </div>
+            <div class="field">
+              <label>± Rastgele Sapma</label>
+              <input type="number" id="batchSpreadInput" value="50" min="0" max="5000" />
+            </div>
+          </div>
+          <div class="verifier-actions">
+            <button class="btn" id="batchCleanBtn" type="button">Listeyi Temizle</button>
+            <button class="btn btn-buy" id="batchSendBtn" type="button">Coinbase Wallet ile Gönder</button>
+          </div>
+        </div>
+      </div>
+      <div class="rpc-msg" id="batchMsg">
+        Dev cüzdanındaki serbest <code>$NTCH</code> bakiyenden her geçerli <code>0x...</code> adresine <b>baz miktar ± sapma</b> aralığında (ör. <code>150–250 $NTCH</code>) rastgele tam sayı <code>transfer()</code> gönderir (~$0,002/işlem).
+      </div>
+      <div id="batchLog" style="margin-top:8px; font-family:var(--mono); font-size:11px; line-height:1.6;"></div>
+    </section>
+
+    <section class="rpc-bar" style="border-color: var(--hold);">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <div style="font-family:var(--mono); font-size:11px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:var(--hold);">
+          BASE X RADAR (SON 1 SAAT SICAK TWEETLER · 0 TL)
+        </div>
+        <div style="font-family:var(--mono); font-size:11px; color:var(--ink-soft);">
+          Videonu alıntıla · 1–2 samimi cümle · sıfır bot hissi
+        </div>
+      </div>
+      <div class="verifier-actions" style="margin-bottom:12px;">
+        <a class="btn btn-primary" target="_blank" rel="noreferrer" href="https://x.com/search?q=(%22on%20base%22%20OR%20%22base%20mainnet%22%20OR%20%22%23BuildOnBase%22%20OR%20%22%40base%22)%20min_faves%3A15%20-filter%3Aretweets%20within_time%3A1h&amp;src=typed_query">Son 1 Saat En Sıcak (15+ ❤️)</a>
+        <a class="btn" target="_blank" rel="noreferrer" href="https://x.com/search?q=(%22building%20on%20base%22%20OR%20%22shipped%20on%20base%22%20OR%20%22onchainkit%22%20OR%20%22x402%22%20OR%20%22farcaster%22%20base)%20min_faves%3A10%20-filter%3Aretweets%20within_time%3A3h&amp;src=typed_query">Son 3 Saat Base Devs (10+ ❤️)</a>
+        <a class="btn" target="_blank" rel="noreferrer" href="https://x.com/search?q=(from%3Ajessepollak%20OR%20from%3Abase%20OR%20from%3ABuildOnBase%20OR%20from%3ACoinbaseDev)%20-filter%3Areplies&amp;src=typed_query&amp;f=live">Jesse &amp; Base Resmi</a>
+        <a class="btn" target="_blank" rel="noreferrer" href="https://x.com/search?q=(%22base%20chain%22%20OR%20%22base%20ecosystem%22%20OR%20%22uniswap%22%20%22base%22)%20min_faves%3A20%20-filter%3Aretweets%20within_time%3A1h&amp;src=typed_query">Son 1 Saat DeFi / Token (20+ ❤️)</a>
+      </div>
+      <div class="verifier-grid">
+        <div class="field">
+          <label>Tweet'in Havası</label>
+          <select id="xReplyVibe">
+            <option value="builder">Bir Builder / Proje Paylaşımı</option>
+            <option value="ecosystem">Base Ekosistem / Genel Yorum</option>
+            <option value="official">Jesse Pollak / Resmi Base Tweeti</option>
+            <option value="token">DeFi / Token / Likidite Konusu</option>
+            <option value="turkish">Türkçe Base / Kripto Tweeti</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Hazır Samimi Reply (1–2 Cümle · İstersen Düzenle)</label>
+          <textarea id="xReplyOut" rows="3" style="width:100%; border:1px solid var(--border-strong); background:var(--panel); color:var(--ink); border-radius:4px; padding:8px 10px; font-family:var(--sans); font-size:13px; line-height:1.45; resize:vertical;"></textarea>
+        </div>
+        <div class="verifier-actions">
+          <button class="btn" id="xReplyRollBtn" type="button">Farklı Cümle Çek</button>
+          <button class="btn btn-buy" id="xReplyCopyBtn" type="button">Kopyala</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="kpi-rail">
+      <div class="kpi"><div class="kpi-label">Benim Cüzdanım</div><div class="kpi-val" id="kpiMyBal">0 NTCH</div><div class="kpi-sub" id="kpiMyPct">%85 ücret + LP cüzdanı</div></div>
+      <div class="kpi"><div class="kpi-label">Kasalar (Hediye + LP)</div><div class="kpi-val" id="kpiVaultBal">0 NTCH</div><div class="kpi-sub">3M Hediye + 5,5M Kademeli LP</div></div>
+      <div class="kpi"><div class="kpi-label">Yakılan (%15 Burn)</div><div class="kpi-val sell" id="kpiBurned">0 NTCH</div><div class="kpi-sub" id="kpiLiveSupply">Kalan Arz: 10.000.000</div></div>
+      <div class="kpi"><div class="kpi-label">Gönderilen Hediyeler</div><div class="kpi-val hold" id="kpiGifted">0 NTCH</div><div class="kpi-sub" id="kpiGiftedSub">0 geliştirici (5–100★)</div></div>
+      <div class="kpi"><div class="kpi-label">Daha Çok Alanlar (+)</div><div class="kpi-val buy" id="kpiBought">+0 NTCH</div><div class="kpi-sub" id="kpiBoughtSub">0 biriktiren cüzdan</div></div>
+      <div class="kpi"><div class="kpi-label">Satanlar / Çıkaranlar</div><div class="kpi-val sell" id="kpiSold">-0 NTCH</div><div class="kpi-sub" id="kpiSoldSub">0 satan cüzdan</div></div>
+    </section>
+
+    <section class="dist-bar-wrap">
+      <div class="dist-head">
+        <span>CANLI ARZ &amp; KASA HARİTASI (48 SAATLİK LİKİDİTE DİLİMİ KİLİDİ AKTİF)</span>
+        <span id="holderCountLabel">0 aktif cüzdan</span>
+      </div>
+      <div class="dist-track" id="distTrack"></div>
+      <div class="dist-legend" id="distLegend"></div>
+    </section>
+
+    <div class="nav-strip">
+      <div class="tabs">
+        <button class="tab active" data-tab="wallets">1. Tüm Cüzdanlar</button>
+        <button class="tab" data-tab="gifts">2. Gönderilen Hediyeler</button>
+        <button class="tab" data-tab="feed">3. Alım / Satım / Yakım</button>
+        <button class="tab" data-tab="badge">4. README Rozeti Üret</button>
+      </div>
+      <div class="search-sort" id="searchSortBox">
+        <input type="text" id="searchInput" placeholder="Adres veya repo ara..." />
+        <select id="sortSelect">
+          <option value="balance">Güncel Bakiye (Yüksek → Düşük)</option>
+          <option value="bought">En Çok Ekleyen / Alan (+)</option>
+          <option value="sold">En Çok Satan / Çıkaran (-)</option>
+          <option value="gifted">En Çok Hediye Alan</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="tools-row" id="filterRow">
+      <div class="chips">
+        <button class="chip active" data-filter="all">Tümü</button>
+        <button class="chip buy" data-filter="accumulated">Daha Çok Aldı (+)</button>
+        <button class="chip hold" data-filter="holding">Hediyesini Tutuyor</button>
+        <button class="chip sell" data-filter="sold">Sattı / Çıkardı (-)</button>
+        <button class="chip" data-filter="external">Dışarıdan Alıcı</button>
+      </div>
+      <div style="font-family:var(--mono); font-size:11px; color:var(--ink-soft);">İpucu: Herhangi bir adrese <b>Etiket</b> tıklayıp GitHub repo adını kaydedebilirsin.</div>
+    </div>
+
+    <section class="table-box" id="tableBox">
+      <table id="mainTable"><thead id="tableHead"></thead><tbody id="tableBody"></tbody></table>
+    </section>
+
+    <!-- Tab 4: Live README Badge Generator -->
+    <section class="badge-studio" id="badgeStudio">
+      <div style="font-family:var(--mono); font-size:11px; font-weight:700; text-transform:uppercase; color:var(--ink-soft); margin-bottom:10px;">
+        Geliştiriciye Hediye Gönderdikten Sonra README'sine Koyması İçin Canlı Rozet Kodu Üret
+      </div>
+      <div style="display:grid; grid-template-columns: 1.5fr 0.6fr auto; gap:10px; margin-bottom:14px;">
+        <input type="text" id="badgeRepoIn" value="JunLin615/os-optics" placeholder="owner/repo" />
+        <input type="number" id="badgeStarsIn" value="38" min="5" max="100" />
+        <button class="btn btn-buy" id="copyBadgePanelBtn">Markdown Kopyala</button>
+      </div>
+      <div id="panelBadgeSvg"></div>
+      <div class="code-box" id="panelBadgeMd"></div>
+    </section>
+
+    <section class="split-cards">
+      <div class="mini-panel">
+        <h3><span style="color:var(--buy);">EN ÇOK BİRİKTİRENLER / ÜSTÜNE EKLEYENLER</span><span>NET ALIM</span></h3>
+        <div id="topBuyersList"></div>
+      </div>
+      <div class="mini-panel">
+        <h3><span style="color:var(--sell);">HEDİYESİNİ SATANLAR / ÇIKARANLAR</span><span>NET ÇIKIŞ</span></h3>
+        <div id="topSellersList"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const INITIAL_SUPPLY = 10_000_000;
+    const TRANSFER_TOPIC = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
+    const ZERO_ADDR = "0x0000000000000000000000000000000000000000";
+    const LABEL_STORAGE_KEY = "notch_wallet_labels_v2";
+
+    const DEMO_CONFIG = {
+      myWallet: "0x7a3f0000000000000000000000000000000091c2",
+      giftVault: "0x30000000000000000000000000000000000091f7",
+      lpVault: "0x5500000000000000000000000000000000001190",
+      vestingVault: "0x100000000000000000000000000000000000ve57",
+      feeSplitter: "0xfee0000000000000000000000000000000001585",
+      dexPool: "0xdex000000000000000000000000000000000p001"
+    };
+
+    const DEMO_LABELS = {
+      "0x7a3f0000000000000000000000000000000091c2": "Benim Cüzdanım (%85 Ücret + Genesis LP)",
+      "0x30000000000000000000000000000000000091f7": "BuilderGiftVault (3M · 5–100★)",
+      "0x5500000000000000000000000000000000001190": "LiquidityTrancheVault (5,5M · 48s Kilit)",
+      "0x100000000000000000000000000000000000ve57": "Kurucu Vesting (1M · 12 Ay)",
+      "0xfee0000000000000000000000000000000001585": "NotchFeeSplitter (%15 Yakım / %85 Sen)",
+      "0x1111000000000000000000000000000000000a01": "JunLin615/os-optics (★38)",
+      "0x2222000000000000000000000000000000000b02": "JohnWangggg/magpie-muse-web (★46)",
+      "0x3333000000000000000000000000000000000c03": "Liggi/lattice-app (★18)",
+      "0x4444000000000000000000000000000000000d04": "Eas00000n/claude-code-clawd-theme (★15)",
+      "0x5555000000000000000000000000000000000e05": "kruschdev/pascal-plugin-electrical (★11)",
+      "0x6666000000000000000000000000000000000f06": "tharunkumardeveloper/turnout (★10)",
+      "0x7777000000000000000000000000000000001007": "mgcrea/cupertino (★7)",
+      "0x8888000000000000000000000000000000001108": "figueiredoluiz/cuke-dedup (★7)",
+      "0xaaaa000000000000000000000000000000001310": "Dışarıdan Erken Destekçi #1",
+      "0xbbbb000000000000000000000000000000001411": "Dışarıdan Erken Destekçi #2"
+    };
+
+    const DEMO_TRANSFERS = [
+      // Genesis 30 / 5+55 / 10 split
+      { from: ZERO_ADDR, to: DEMO_CONFIG.giftVault, amount: 3_000_000, ts: "2026-11-20 10:00", tx: "0xgen01", note: "Genesis (30% BuilderGiftVault)" },
+      { from: ZERO_ADDR, to: DEMO_CONFIG.myWallet, amount: 500_000, ts: "2026-11-20 10:00", tx: "0xgen02", note: "Genesis (5% Genesis Uniswap v3 LP)" },
+      { from: ZERO_ADDR, to: DEMO_CONFIG.lpVault, amount: 5_500_000, ts: "2026-11-20 10:00", tx: "0xgen03", note: "Genesis (55% LiquidityTrancheVault)" },
+      { from: ZERO_ADDR, to: DEMO_CONFIG.vestingVault, amount: 1_000_000, ts: "2026-11-20 10:00", tx: "0xgen04", note: "Genesis (10% 12 Ay Vesting)" },
+
+      // Gifts to 5-100 star builders
+      { from: DEMO_CONFIG.giftVault, to: "0x1111000000000000000000000000000000000a01", amount: 38, ts: "2026-11-21 14:12", tx: "0xgft01", note: "★38 Hediye" },
+      { from: DEMO_CONFIG.giftVault, to: "0x2222000000000000000000000000000000000b02", amount: 46, ts: "2026-11-21 16:40", tx: "0xgft02", note: "★46 Hediye" },
+      { from: DEMO_CONFIG.giftVault, to: "0x3333000000000000000000000000000000000c03", amount: 18, ts: "2026-11-22 09:20", tx: "0xgft03", note: "★18 Hediye" },
+      { from: DEMO_CONFIG.giftVault, to: "0x4444000000000000000000000000000000000d04", amount: 15, ts: "2026-11-22 18:05", tx: "0xgft04", note: "★15 Hediye" },
+      { from: DEMO_CONFIG.giftVault, to: "0x5555000000000000000000000000000000000e05", amount: 11, ts: "2026-11-23 11:30", tx: "0xgft05", note: "★11 Hediye" },
+      { from: DEMO_CONFIG.giftVault, to: "0x6666000000000000000000000000000000000f06", amount: 10, ts: "2026-11-24 08:15", tx: "0xgft06", note: "★10 Hediye" },
+      { from: DEMO_CONFIG.giftVault, to: "0x7777000000000000000000000000000000001007", amount: 7,  ts: "2026-11-24 15:44", tx: "0xgft07", note: "★7 Hediye" },
+      { from: DEMO_CONFIG.giftVault, to: "0x8888000000000000000000000000000000001108", amount: 7,  ts: "2026-11-25 10:12", tx: "0xgft08", note: "★7 Hediye" },
+
+      // Market buys & sells
+      { from: DEMO_CONFIG.dexPool, to: "0x1111000000000000000000000000000000000a01", amount: 450, ts: "2026-11-26 11:05", tx: "0xbuy01", note: "Üstüne ekledi" },
+      { from: DEMO_CONFIG.dexPool, to: "0x3333000000000000000000000000000000000c03", amount: 220, ts: "2026-11-26 15:30", tx: "0xbuy02", note: "Üstüne ekledi" },
+      { from: DEMO_CONFIG.dexPool, to: "0xaaaa000000000000000000000000000000001310", amount: 1200, ts: "2026-11-27 09:10", tx: "0xbuy03", note: "Dışarıdan alım" },
+      { from: DEMO_CONFIG.dexPool, to: "0xbbbb000000000000000000000000000000001411", amount: 640, ts: "2026-11-27 13:45", tx: "0xbuy04", note: "Dışarıdan alım" },
+      { from: "0x2222000000000000000000000000000000000b02", to: DEMO_CONFIG.dexPool, amount: 46, ts: "2026-11-26 18:20", tx: "0xsel01", note: "Tamamını sattı" },
+      { from: "0x4444000000000000000000000000000000000d04", to: DEMO_CONFIG.dexPool, amount: 10, ts: "2026-11-27 10:02", tx: "0xsel02", note: "Kısmen sattı" },
+      { from: "0x6666000000000000000000000000000000000f06", to: DEMO_CONFIG.dexPool, amount: 10, ts: "2026-11-27 20:15", tx: "0xsel03", note: "Tamamını sattı" },
+
+      // Uniswap v3 1% FeeSplitter: 15% burned (to ZERO_ADDR), 85% to your wallet!
+      { from: DEMO_CONFIG.dexPool, to: DEMO_CONFIG.feeSplitter, amount: 10_000, ts: "2026-11-28 08:00", tx: "0xfee01", note: "Uniswap v3 %1 Havuz Ücreti" },
+      { from: DEMO_CONFIG.feeSplitter, to: ZERO_ADDR, amount: 1_500, ts: "2026-11-28 08:01", tx: "0xbrn01", note: "%15 Kalıcı Yakım (NotchFeeSplitter)" },
+      { from: DEMO_CONFIG.feeSplitter, to: DEMO_CONFIG.myWallet, amount: 8_500, ts: "2026-11-28 08:01", tx: "0xbrn01", note: "%85 Ücret Payı → Cüzdanın" }
+    ];
+
+    const app = {
+      isDemo: true, tab: "wallets", filter: "all", sort: "balance", search: "",
+      myWallet: DEMO_CONFIG.myWallet, giftVault: DEMO_CONFIG.giftVault, lpVault: DEMO_CONFIG.lpVault, vestingVault: DEMO_CONFIG.vestingVault,
+      totalBurned: 0, wallets: [], gifts: [], feed: [], labels: loadLabels()
+    };
+    const $ = (id) => document.getElementById(id);
+    function loadLabels() { try { return { ...DEMO_LABELS, ...JSON.parse(localStorage.getItem(LABEL_STORAGE_KEY) || "{}") }; } catch { return { ...DEMO_LABELS }; } }
+    function saveLabel(addr, label) { const k = addr.toLowerCase(); app.labels[k] = label; try { const s = JSON.parse(localStorage.getItem(LABEL_STORAGE_KEY) || "{}"); s[k] = label; localStorage.setItem(LABEL_STORAGE_KEY, JSON.stringify(s)); } catch {} renderAll(); }
+    function shortAddr(a) { return a ? `${a.slice(0, 6)}...${a.slice(-4)}` : "-"; }
+    function fmt(n) { return Number(n || 0).toLocaleString("tr-TR", { maximumFractionDigits: 2 }); }
+
+    function analyzeTransfers(transfers, myWallet, giftVault, lpVault, vestingVault) {
+      const my = (myWallet || "").toLowerCase();
+      const gift = (giftVault || "").toLowerCase();
+      const lp = (lpVault || "").toLowerCase();
+      const vest = (vestingVault || "").toLowerCase();
+      const splitter = (app.isDemo ? DEMO_CONFIG.feeSplitter : LIVE_BASE.feeSplitter).toLowerCase();
+      const dex = DEMO_CONFIG.dexPool.toLowerCase();
+      const systemSet = new Set([my, gift, lp, vest, splitter].filter(Boolean));
+      const giftSenders = new Set([gift, my].filter(Boolean));
+
+      const map = new Map();
+      const ensure = (addr) => { const k = addr.toLowerCase(); if (!map.has(k)) map.set(k, { address: k, balance: 0, gifted: 0, boughtAfter: 0, soldOrOut: 0, txCount: 0, lastTs: "-" }); return map.get(k); };
+      const gifts = [], feed = [];
+      let totalBurned = 0;
+
+      for (const t of transfers) {
+        const from = t.from.toLowerCase(), to = t.to.toLowerCase(), amt = Number(t.amount);
+        if (from !== ZERO_ADDR) {
+          const s = ensure(from);
+          s.balance = Math.max(0, s.balance - amt);
+          s.txCount++; s.lastTs = t.ts;
+          if (!systemSet.has(from) && from !== dex) s.soldOrOut += amt;
+        }
+        if (to === ZERO_ADDR && from !== ZERO_ADDR) {
+          totalBurned += amt;
+          feed.push({ type: "burn", from, to, amount: amt, ts: t.ts, tx: t.tx, note: t.note || "Kalıcı Yakım (Burn)" });
+        } else if (to !== ZERO_ADDR) {
+          const r = ensure(to);
+          r.balance += amt; r.txCount++; r.lastTs = t.ts;
+          if (giftSenders.has(from) && !systemSet.has(to) && to !== dex) {
+            r.gifted += amt;
+            gifts.push({ ...t, from, to, amount: amt });
+            feed.push({ type: "gift", from, to, amount: amt, ts: t.ts, tx: t.tx, note: t.note || "Hediye gönderildi" });
+          } else if (from !== ZERO_ADDR && !systemSet.has(to) && to !== dex) {
+            r.boughtAfter += amt;
+            feed.push({ type: "buy", from, to, amount: amt, ts: t.ts, tx: t.tx, note: t.note || "Alım / Ekleme" });
+          } else if (from !== ZERO_ADDR && !systemSet.has(from) && from !== dex) {
+            feed.push({ type: "sell", from, to, amount: amt, ts: t.ts, tx: t.tx, note: t.note || "Satış / Çıkış" });
+          } else if (from === splitter && to === my) {
+            feed.push({ type: "buy", from, to, amount: amt, ts: t.ts, tx: t.tx, note: t.note || "%85 Havuz Ücreti Geliri" });
+          }
+        }
+      }
+
+      const wallets = [];
+      for (const w of map.values()) {
+        if (w.address === ZERO_ADDR || w.address === dex || w.address === splitter) continue;
+        const isSystem = systemSet.has(w.address);
+        let status = "holding", statusLabel = "HEDİYESİNİ TUTUYOR";
+        if (isSystem) { status = "system"; statusLabel = w.address === my ? "BENİM CÜZDANIM" : "PROJE KASASI"; }
+        else if (w.gifted === 0 && w.boughtAfter > 0 && w.balance > 0) { status = "external"; statusLabel = "DIŞARIDAN ALDI"; }
+        else if (w.boughtAfter > w.soldOrOut && w.balance > w.gifted) { status = "accumulated"; statusLabel = "DAHA ÇOK ALDI"; }
+        else if (w.soldOrOut > 0 && w.balance === 0) { status = "sold"; statusLabel = "TAMAMINI SATTI"; }
+        else if (w.soldOrOut > 0 && w.balance < w.gifted) { status = "sold"; statusLabel = "KISMEN SATTI"; }
+        wallets.push({ ...w, isSystem, status, statusLabel });
+      }
+      app.totalBurned = totalBurned;
+      app.wallets = wallets; app.gifts = gifts.reverse(); app.feed = feed.reverse();
+    }
+
+    function renderKPIs() {
+      const liveSupply = Math.max(0, INITIAL_SUPPLY - app.totalBurned);
+      const myW = app.wallets.find((w) => w.address === app.myWallet.toLowerCase());
+      const giftW = app.wallets.find((w) => w.address === app.giftVault.toLowerCase());
+      const lpW = app.wallets.find((w) => w.address === (app.lpVault || "").toLowerCase());
+      const vestW = app.wallets.find((w) => w.address === (app.vestingVault || "").toLowerCase());
+
+      const myBal = myW ? myW.balance : 0;
+      const vaultsBal = (giftW ? giftW.balance : 0) + (lpW ? lpW.balance : 0);
+      const nonSys = app.wallets.filter((w) => !w.isSystem);
+      const totalGifted = nonSys.reduce((s, w) => s + w.gifted, 0);
+      const giftedDevs = nonSys.filter((w) => w.gifted > 0).length;
+      const buyers = nonSys.filter((w) => w.status === "accumulated" || w.status === "external");
+      const totalBought = buyers.reduce((s, w) => s + w.boughtAfter, 0);
+      const sellers = nonSys.filter((w) => w.status === "sold");
+      const totalSold = sellers.reduce((s, w) => s + w.soldOrOut, 0);
+
+      $("kpiMyBal").textContent = `${fmt(myBal)} NTCH`;
+      $("kpiMyPct").textContent = `%${((myBal / liveSupply) * 100).toFixed(2)} güncel arz`;
+      $("kpiVaultBal").textContent = `${fmt(vaultsBal)} NTCH`;
+      $("kpiBurned").textContent = `-${fmt(app.totalBurned)} NTCH`;
+      $("kpiLiveSupply").textContent = `Kalan Arz: ${fmt(liveSupply)}`;
+      $("kpiGifted").textContent = `${fmt(totalGifted)} NTCH`;
+      $("kpiGiftedSub").textContent = `${giftedDevs} geliştiriciye gönderildi`;
+      $("kpiBought").textContent = `+${fmt(totalBought)} NTCH`;
+      $("kpiBoughtSub").textContent = `${buyers.length} biriktiren cüzdan`;
+      $("kpiSold").textContent = `-${fmt(totalSold)} NTCH`;
+      $("kpiSoldSub").textContent = `${sellers.length} satan cüzdan`;
+
+      const communityHeld = nonSys.reduce((s, w) => s + w.balance, 0);
+      $("holderCountLabel").textContent = `${app.wallets.filter((w) => w.balance > 0).length} bakiyeli cüzdan`;
+      const pGift = ((giftW ? giftW.balance : 0) / INITIAL_SUPPLY) * 100;
+      const pLp = ((lpW ? lpW.balance : 0) / INITIAL_SUPPLY) * 100;
+      const pMy = (myBal / INITIAL_SUPPLY) * 100;
+      const pVest = ((vestW ? vestW.balance : 0) / INITIAL_SUPPLY) * 100;
+      const pComm = Math.max(0.6, (communityHeld / INITIAL_SUPPLY) * 100);
+      $("distTrack").innerHTML = `<div class="seg" style="width:${pGift}%;background:var(--sell)"></div><div class="seg" style="width:${pLp}%;background:var(--hold)"></div><div class="seg" style="width:${pMy}%;background:var(--ink)"></div><div class="seg" style="width:${pVest}%;background:#7c7063"></div><div class="seg" style="width:${pComm}%;background:var(--buy)"></div>`;
+      $("distLegend").innerHTML = `<span><i class="dot" style="background:var(--sell)"></i>Hediye Kasası (30%): <b>${fmt(giftW ? giftW.balance : 0)}</b></span><span><i class="dot" style="background:var(--hold)"></i>Kademeli LP Kasası (55%): <b>${fmt(lpW ? lpW.balance : 0)}</b></span><span><i class="dot" style="background:var(--ink)"></i>Benim Cüzdanım: <b>${fmt(myBal)}</b></span><span><i class="dot" style="background:#7c7063"></i>12 Ay Vesting: <b>${fmt(vestW ? vestW.balance : 0)}</b></span><span><i class="dot" style="background:var(--buy)"></i>Geliştiriciler &amp; Topluluk: <b>${fmt(communityHeld)}</b></span>`;
+
+      const topBuyers = [...buyers].sort((a, b) => b.boughtAfter - a.boughtAfter).slice(0, 5);
+      $("topBuyersList").innerHTML = topBuyers.length ? topBuyers.map((w) => `<div class="mini-row"><span><b>${app.labels[w.address] || shortAddr(w.address)}</b><br/><small style="color:var(--ink-soft)">${shortAddr(w.address)} · Bakiye: ${fmt(w.balance)} NTCH</small></span><span class="pos">+${fmt(w.boughtAfter)} NTCH</span></div>`).join("") : `<div class="mini-row" style="color:var(--ink-soft)">Henüz ekleme/alım yok.</div>`;
+      const topSellers = [...sellers].sort((a, b) => b.soldOrOut - a.soldOrOut).slice(0, 5);
+      $("topSellersList").innerHTML = topSellers.length ? topSellers.map((w) => `<div class="mini-row"><span><b>${app.labels[w.address] || shortAddr(w.address)}</b><br/><small style="color:var(--ink-soft)">Hediye: ${fmt(w.gifted)} → Kalan: ${fmt(w.balance)} NTCH</small></span><span class="neg">-${fmt(w.soldOrOut)} NTCH</span></div>`).join("") : `<div class="mini-row" style="color:var(--ink-soft)">Henüz satan yok.</div>`;
+    }
+
+    function renderBadgeTool() {
+      const repo = ($("badgeRepoIn").value || "owner/repo").trim();
+      const stars = Math.min(100, Math.max(5, Number($("badgeStarsIn").value) || 38));
+      const rightText = `NOTCHED AT ★${stars} · ${stars} $NTCH`;
+      const rightW = Math.max(176, rightText.length * 7.2 + 22), leftW = 74, totalW = Math.round(leftW + rightW);
+      $("panelBadgeSvg").innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="${totalW}" height="28" viewBox="0 0 ${totalW} 28"><rect x="1" y="1" width="${totalW - 2}" height="26" fill="#F3EDE2" stroke="#191512" stroke-width="2"/><rect x="1" y="1" width="${leftW}" height="26" fill="#191512"/><polygon points="${leftW},10 ${leftW + 5},14 ${leftW},18" fill="#B3261E"/><text x="${leftW / 2}" y="18" fill="#F3EDE2" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="800" text-anchor="middle" letter-spacing="1.2">NOTCH</text><text x="${leftW + rightW / 2 + 2}" y="18" fill="#B3261E" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="800" text-anchor="middle" letter-spacing="0.5">${rightText}</text></svg>`;
+      $("panelBadgeMd").textContent = `[![Notched at ★${stars}](https://notch-verifier.workers.dev/badge/${repo}.svg?stars=${stars})](https://github.com/haydarsahin0/notch)`;
+    }
+
+    function renderTable() {
+      const isBadge = app.tab === "badge";
+      $("tableBox").style.display = isBadge ? "none" : "block";
+      $("badgeStudio").style.display = isBadge ? "block" : "none";
+      $("searchSortBox").style.display = isBadge ? "none" : "flex";
+      $("filterRow").style.display = app.tab === "wallets" ? "flex" : "none";
+      if (isBadge) { renderBadgeTool(); return; }
+
+      const q = app.search.trim().toLowerCase();
+      const liveSupply = Math.max(1, INITIAL_SUPPLY - app.totalBurned);
+
+      if (app.tab === "wallets") {
+        $("tableHead").innerHTML = `<tr><th>Cüzdan / Repo Etiketi</th><th>Durum</th><th class="num">Gönderilen Hediye</th><th class="num">Sonradan Aldı (+)</th><th class="num">Sattı / Çıkardı (-)</th><th class="num">Güncel Bakiye</th><th class="num">Arz Payı</th></tr>`;
+        let list = app.wallets.filter((w) => {
+          if (app.filter === "accumulated" && w.status !== "accumulated" && w.status !== "external") return false;
+          if (app.filter === "holding" && w.status !== "holding") return false;
+          if (app.filter === "sold" && w.status !== "sold") return false;
+          if (app.filter === "external" && w.status !== "external") return false;
+          if (q && !w.address.includes(q) && !(app.labels[w.address] || "").toLowerCase().includes(q)) return false;
+          return true;
+        });
+        list.sort((a, b) => app.sort === "bought" ? b.boughtAfter - a.boughtAfter : app.sort === "sold" ? b.soldOrOut - a.soldOrOut : app.sort === "gifted" ? b.gifted - a.gifted : b.balance - a.balance);
+        const maxNonSys = Math.max(...list.filter((x) => !x.isSystem).map((x) => x.balance), 1);
+        $("tableBody").innerHTML = list.map((w) => {
+          const lbl = app.labels[w.address] || "";
+          const tagClass = w.isSystem ? "tag-me" : (w.status === "accumulated" || w.status === "external") ? "tag-buy" : w.status === "sold" ? "tag-sell" : "tag-hold";
+          const pct = ((w.balance / liveSupply) * 100).toFixed(w.balance > 10000 ? 2 : 4);
+          const barW = w.isSystem ? 100 : Math.min(100, Math.round((w.balance / maxNonSys) * 100));
+          const fillCls = w.status === "sold" ? "sell" : (w.status === "accumulated" || w.status === "external") ? "buy" : "";
+          return `<tr><td><div class="addr-main">${lbl || shortAddr(w.address)}<button class="edit-btn" onclick="promptLabel('${w.address}')">Etiket</button></div><div class="addr-sub"><a class="addr-link" href="https://base.blockscout.com/address/${w.address}" target="_blank" rel="noreferrer">${w.address}</a> · <a class="addr-link" href="https://basescan.org/address/${w.address}" target="_blank" rel="noreferrer">BaseScan</a></div></td><td><span class="tag ${tagClass}">${w.statusLabel}</span></td><td class="num">${w.gifted > 0 ? fmt(w.gifted) + " NTCH" : "<span class='zero'>-</span>"}</td><td class="num">${w.boughtAfter > 0 ? `<span class="pos">+${fmt(w.boughtAfter)}</span>` : "<span class='zero'>0</span>"}</td><td class="num">${w.soldOrOut > 0 ? `<span class="neg">-${fmt(w.soldOrOut)}</span>` : "<span class='zero'>0</span>"}</td><td class="num"><b>${fmt(w.balance)} NTCH</b><span class="mini-bar"><span class="mini-fill ${fillCls}" style="width:${barW}%"></span></span></td><td class="num">%${pct}</td></tr>`;
+        }).join("") || `<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--ink-soft)">Kayıt bulunamadı.</td></tr>`;
+      } else if (app.tab === "gifts") {
+        $("tableHead").innerHTML = `<tr><th>Tarih</th><th>Gönderilen Geliştirici / Adres</th><th>Kaynak</th><th class="num">Gönderilen Hediye</th><th class="num">Şu An Elindeki</th><th>Sonraki Davranış</th></tr>`;
+        const rows = app.gifts.filter((g) => !q || g.to.includes(q) || (app.labels[g.to] || "").toLowerCase().includes(q));
+        $("tableBody").innerHTML = rows.map((g) => {
+          const w = app.wallets.find((x) => x.address === g.to);
+          const tagClass = !w ? "tag-hold" : (w.status === "accumulated" || w.status === "external") ? "tag-buy" : w.status === "sold" ? "tag-sell" : "tag-hold";
+          return `<tr><td>${g.ts}</td><td><div class="addr-main">${app.labels[g.to] || shortAddr(g.to)}</div><div class="addr-sub">${shortAddr(g.to)} · ${g.note || ""}</div></td><td>${g.from === app.myWallet.toLowerCase() ? "Benim Cüzdanım" : "BuilderGiftVault"}</td><td class="num"><b>${fmt(g.amount)} NTCH</b></td><td class="num"><b>${w ? fmt(w.balance) : 0} NTCH</b></td><td><span class="tag ${tagClass}">${w ? w.statusLabel : "-"}</span></td></tr>`;
+        }).join("");
+      } else {
+        $("tableHead").innerHTML = `<tr><th>Tarih</th><th>Hareket Türü</th><th>Gönderen</th><th>Alan</th><th class="num">Miktar</th><th>Not / İşlem</th></tr>`;
+        const rows = app.feed.filter((f) => !q || f.from.includes(q) || f.to.includes(q) || (app.labels[f.from] || "").toLowerCase().includes(q) || (app.labels[f.to] || "").toLowerCase().includes(q));
+        $("tableBody").innerHTML = rows.map((f) => {
+          const badge = f.type === "burn" ? `<span class="tag tag-sell">🔥 %15 YAKIM</span>` : f.type === "buy" ? `<span class="tag tag-buy">ALIM / GELİR</span>` : f.type === "sell" ? `<span class="tag tag-sell">SATIŞ / ÇIKIŞ</span>` : `<span class="tag tag-hold">HEDİYE GÖNDERİMİ</span>`;
+          const cls = f.type === "buy" ? "pos" : (f.type === "sell" || f.type === "burn") ? "neg" : "";
+          const sign = f.type === "buy" ? "+" : (f.type === "sell" || f.type === "burn") ? "-" : "";
+          return `<tr><td>${f.ts}</td><td>${badge}</td><td>${app.labels[f.from] || shortAddr(f.from)}</td><td>${f.to === ZERO_ADDR ? "0x000...burn" : (app.labels[f.to] || shortAddr(f.to))}</td><td class="num"><span class="${cls}">${sign}${fmt(f.amount)} NTCH</span></td><td>${f.note}</td></tr>`;
+        }).join("");
+      }
+    }
+
+    window.promptLabel = function (addr) { const next = prompt(`Bu cüzdan için etiket/repo adı yaz (${shortAddr(addr)}):`, app.labels[addr] || ""); if (next !== null) saveLabel(addr, next.trim()); };
+    function renderAll() { renderKPIs(); renderTable(); }
+    function loadDemo() {
+      app.isDemo = true; app.myWallet = DEMO_CONFIG.myWallet; app.giftVault = DEMO_CONFIG.giftVault; app.lpVault = DEMO_CONFIG.lpVault; app.vestingVault = DEMO_CONFIG.vestingVault;
+      $("modeBadge").textContent = "ÖRNEK VERİ MODU"; $("modeBadge").className = "mode-badge demo";
+      analyzeTransfers(DEMO_TRANSFERS, app.myWallet, app.giftVault, app.lpVault, app.vestingVault); renderAll();
+    }
+    const BASE_RPCS = [
+      "https://base-rpc.publicnode.com",
+      "https://base.api.onfinality.io/public",
+      "https://8453.rpc.thirdweb.com",
+      "https://base.llamarpc.com"
+    ];
+
+    async function rpcCall(method, params) {
+      let lastErr = null;
+      for (const rpc of BASE_RPCS) {
+        try {
+          const res = await fetch(rpc, {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params })
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          if (data.error) throw new Error(data.error.message || "RPC hatası");
+          return data.result;
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+      throw lastErr || new Error("Tüm Base RPC uçları yanıt vermedi");
+    }
+
+    async function fetchTransfersFromBlockscout(tokenAddr) {
+      const transfers = [];
+      let nextUrl = `https://base.blockscout.com/api/v2/tokens/${tokenAddr}/transfers`;
+      for (let page = 0; page < 10 && nextUrl; page++) {
+        const res = await fetch(nextUrl, { headers: { accept: "application/json" } });
+        if (!res.ok) throw new Error(`Blockscout HTTP ${res.status}`);
+        const data = await res.json();
+        for (const item of data.items || []) {
+          const from = (item.from?.hash || ZERO_ADDR).toLowerCase();
+          const to = (item.to?.hash || ZERO_ADDR).toLowerCase();
+          const decimals = Number(item.total?.decimals ?? item.token?.decimals ?? 18);
+          const rawVal = BigInt(item.total?.value || "0");
+          const scale = 10n ** BigInt(Math.max(0, decimals - 4));
+          const amount = scale > 0n ? Number(rawVal / scale) / 10_000 : Number(rawVal);
+          const ts = item.timestamp ? item.timestamp.replace("T", " ").slice(0, 16) : `Blok #${item.block_number || "-"}`;
+          transfers.push({
+            from,
+            to,
+            amount,
+            ts,
+            tx: item.transaction_hash || item.tx_hash || "",
+            note: from === ZERO_ADDR ? "Genesis Mint" : to === ZERO_ADDR ? "Kalıcı Yakım (Burn)" : "Base Mainnet Transfer"
+          });
+        }
+        if (data.next_page_params) {
+          const entries = Object.entries(data.next_page_params).filter(([, v]) => v !== null && v !== undefined);
+          nextUrl = entries.length
+            ? `https://base.blockscout.com/api/v2/tokens/${tokenAddr}/transfers?${new URLSearchParams(entries).toString()}`
+            : null;
+        } else {
+          nextUrl = null;
+        }
+      }
+      if (!transfers.length) throw new Error("Blockscout henüz transfer indekslemedi");
+      // Blockscout returns newest-first; reverse to chronological order for accurate balance replay
+      return transfers.reverse();
+    }
+
+    const LIVE_BASE = {
+      token: "0xa0e8cb2b9277a1514b4276f5e742fc5a3d41259b",
+      giftVault: "0xa9af4c22e4ecdf6caee7be61aabd250c9d956314",
+      lpVault: "0x174499bc48828c84e22d4f04d58f592d5f09c772",
+      vestingVault: "0xe8c6bb02d027d243ce6fcad23052b8ab3745f7cb",
+      feeSplitter: "0xb3a193f72a7676224871627db081e569b8cd1534",
+      fromBlock: 63502522
+    };
+
+    async function syncFromBase() {
+      const tokenAddr = ($("tokenAddrInput").value.trim() || LIVE_BASE.token);
+      let myWallet = $("myWalletInput").value.trim();
+      const giftVault = ($("giftVaultInput").value.trim() || LIVE_BASE.giftVault);
+      const fromBlockNum = Number($("fromBlockInput").value) || LIVE_BASE.fromBlock;
+
+      if (!/^0x[a-fA-F0-9]{40}$/.test(tokenAddr)) {
+        $("rpcMsg").className = "rpc-msg err";
+        $("rpcMsg").textContent = "Geçerli bir NotchToken kontrat adresi (0x...) gir.";
+        return;
+      }
+      $("rpcMsg").className = "rpc-msg";
+      $("rpcMsg").textContent = "Base Mainnet verileri canlı çekiliyor (Blockscout + RPC)...";
+      try {
+        let parsed = [];
+        let sourceLabel = "Base Blockscout";
+        try {
+          parsed = await fetchTransfersFromBlockscout(tokenAddr);
+        } catch (bsErr) {
+          sourceLabel = "Base RPC";
+          const latest = parseInt(await rpcCall("eth_blockNumber", []), 16);
+          const requestedStart = fromBlockNum > 0 ? fromBlockNum : Math.max(0, latest - 10_000);
+          const startBlock = latest - requestedStart > 135_000 ? Math.max(0, latest - 135_000) : requestedStart;
+          const allLogs = [];
+          for (let b = startBlock; b <= latest; b += 4_500) {
+            allLogs.push(...await rpcCall("eth_getLogs", [{
+              address: tokenAddr,
+              topics: [TRANSFER_TOPIC],
+              fromBlock: "0x" + b.toString(16),
+              toBlock: "0x" + Math.min(b + 4_499, latest).toString(16)
+            }]));
+          }
+          parsed = allLogs.map((l) => ({
+            from: "0x" + l.topics[1].slice(26).toLowerCase(),
+            to: "0x" + l.topics[2].slice(26).toLowerCase(),
+            amount: Number(BigInt(l.data) / 10n ** 14n) / 10_000,
+            ts: `Blok #${parseInt(l.blockNumber, 16)}`,
+            tx: l.transactionHash,
+            note: "Base Mainnet Transfer"
+          }));
+        }
+
+        // Auto-detect founder/dev wallet from the 500k genesis mint if input was left blank
+        if (!/^0x[a-fA-F0-9]{40}$/.test(myWallet)) {
+          const genesis500k = parsed.find((t) => t.from === ZERO_ADDR && Math.abs(t.amount - 500_000) < 1);
+          if (genesis500k) {
+            myWallet = genesis500k.to;
+            $("myWalletInput").value = myWallet;
+          }
+        }
+
+        const isOfficial = tokenAddr.toLowerCase() === LIVE_BASE.token.toLowerCase();
+        const lpVault = isOfficial ? LIVE_BASE.lpVault : "";
+        const vestingVault = isOfficial ? LIVE_BASE.vestingVault : "";
+
+        app.isDemo = false;
+        app.myWallet = myWallet || "";
+        app.giftVault = giftVault;
+        app.lpVault = lpVault;
+        app.vestingVault = vestingVault;
+        if (myWallet) app.labels[myWallet.toLowerCase()] = app.labels[myWallet.toLowerCase()] || "Benim Cüzdanım (%5 Dev + %5 LP)";
+        if (giftVault) app.labels[giftVault.toLowerCase()] = "BuilderGiftVault (3M · 5–100★)";
+        if (lpVault) app.labels[lpVault.toLowerCase()] = "LiquidityTrancheVault (5M · 48s Kilit)";
+        if (vestingVault) app.labels[vestingVault.toLowerCase()] = "FounderVesting (1M · 12 Ay)";
+        if (isOfficial) {
+          app.labels[LIVE_BASE.feeSplitter.toLowerCase()] = "NotchFeeSplitter (%15 Yakım / %85 Sen)";
+          try {
+            // Base UniswapV3Factory.getPool(WETH, NTCH, 10000) selector = 0x1698ee82
+            const wethPad = "0000000000000000000000004200000000000000000000000000000000000006";
+            const ntchPad = "000000000000000000000000" + LIVE_BASE.token.slice(2).toLowerCase();
+            const feePad = (10000).toString(16).padStart(64, "0");
+            const poolHex = await rpcCall("eth_call", [{ to: "0x33128a8fC17869897dcE68Ed026d694621f6FDfD", data: "0x1698ee82" + wethPad + ntchPad + feePad }, "latest"]);
+            const poolAddr = poolHex && poolHex.length >= 42 ? ("0x" + poolHex.slice(-40)).toLowerCase() : "";
+            if (poolAddr && poolAddr !== ZERO_ADDR) {
+              app.labels[poolAddr] = "Uniswap v3 Pool (ETH/NTCH · 1% · LP #6699964)";
+            }
+          } catch (_) {}
+        }
+
+        $("modeBadge").textContent = `CANLI BASE · ${parsed.length} TRANSFER`;
+        $("modeBadge").className = "mode-badge";
+        $("rpcMsg").className = "rpc-msg ok";
+        $("rpcMsg").textContent = `Canlı Base Mainnet (${sourceLabel}): ${parsed.length} adet $NTCH transferi başarıyla çekildi.`;
+        analyzeTransfers(parsed, app.myWallet, giftVault, lpVault, vestingVault);
+        renderAll();
+      } catch (e) {
+        $("rpcMsg").className = "rpc-msg err";
+        $("rpcMsg").textContent = `Base veri hatası: ${e.message}`;
+      }
+    }
+    function exportCsv() {
+      const lines = ["Adres,Etiket,Durum,Gonderilen_Hediye,Sonradan_Aldi,Satti_Cikardi,Guncel_Bakiye"];
+      for (const w of app.wallets) lines.push([w.address, `"${(app.labels[w.address] || "").replace(/,/g, " ")}"`, `"${w.statusLabel}"`, w.gifted, w.boughtAfter, w.soldOrOut, w.balance].join(","));
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" })); a.download = `notch-holders-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
+    }
+    document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => { document.querySelectorAll(".tab").forEach((x) => x.classList.remove("active")); b.classList.add("active"); app.tab = b.dataset.tab; renderTable(); }));
+    document.querySelectorAll(".chip").forEach((b) => b.addEventListener("click", () => { document.querySelectorAll(".chip").forEach((x) => x.classList.remove("active")); b.classList.add("active"); app.filter = b.dataset.filter; renderTable(); }));
+    $("searchInput").addEventListener("input", (e) => { app.search = e.target.value; renderTable(); });
+    $("sortSelect").addEventListener("change", (e) => { app.sort = e.target.value; renderTable(); });
+    $("badgeRepoIn").addEventListener("input", renderBadgeTool);
+    $("badgeStarsIn").addEventListener("input", renderBadgeTool);
+    $("copyBadgePanelBtn").addEventListener("click", async () => { try { await navigator.clipboard.writeText($("panelBadgeMd").textContent); $("copyBadgePanelBtn").textContent = "Kopyalandı!"; setTimeout(() => { $("copyBadgePanelBtn").textContent = "Markdown Kopyala"; }, 1400); } catch (_) {} });
+    $("syncBaseBtn").addEventListener("click", syncFromBase);
+    $("loadDemoBtn").addEventListener("click", loadDemo);
+    $("exportCsvBtn").addEventListener("click", exportCsv);
+
+    const ADMIN_SESSION_KEY = "notch_admin_owner_verified_v1";
+
+    function toHexUtf8(str) {
+      return "0x" + Array.from(new TextEncoder().encode(str), (b) => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    async function fetchOnChainOwner() {
+      // owner() selector = 0x8da5cb5b on BuilderGiftVault (Base Mainnet)
+      const raw = await rpcCall("eth_call", [{ to: LIVE_BASE.giftVault, data: "0x8da5cb5b" }, "latest"]);
+      if (!raw || raw.length < 42) throw new Error("Kontrat sahibi zincirden okunamadı");
+      return ("0x" + raw.slice(-40)).toLowerCase();
+    }
+
+    function unlockAdminPanel(ownerAddr) {
+      $("adminGate").style.display = "none";
+      $("adminShell").style.display = "block";
+      const qs = new URLSearchParams(location.search);
+      $("tokenAddrInput").value = qs.get("token") || LIVE_BASE.token;
+      $("giftVaultInput").value = qs.get("gift") || LIVE_BASE.giftVault;
+      $("fromBlockInput").value = qs.get("block") || String(LIVE_BASE.fromBlock);
+      $("myWalletInput").value = qs.get("my") || ownerAddr;
+      syncFromBase();
+      loadCurrentVerifier();
+    }
+
+    async function loadCurrentVerifier() {
+      try {
+        const raw = await rpcCall("eth_call", [{ to: LIVE_BASE.giftVault, data: "0x2b7ac3f3" }, "latest"]);
+        const addr = raw && raw.length >= 42 ? ("0x" + raw.slice(-40)).toLowerCase() : "-";
+        $("curVerifierLabel").textContent = `Mevcut Verifier: ${addr}`;
+      } catch (_) {
+        $("curVerifierLabel").textContent = "Mevcut Verifier okunamadı";
+      }
+    }
+
+    $("genVerifierBtn").addEventListener("click", async () => {
+      const msg = $("verifierMsg");
+      msg.className = "rpc-msg";
+      msg.textContent = "Tarayıcıda yerel olarak 0-ETH Verifier anahtarı üretiliyor...";
+      try {
+        let pk = "", address = "";
+        try {
+          const { generatePrivateKey, privateKeyToAccount } = await import("https://esm.sh/viem@2.21.0/accounts");
+          pk = generatePrivateKey();
+          address = privateKeyToAccount(pk).address;
+        } catch (_) {
+          const { Wallet } = await import("https://cdn.jsdelivr.net/npm/ethers@6.13.4/+esm");
+          const w = Wallet.createRandom();
+          pk = w.privateKey;
+          address = w.address;
+        }
+        $("newVerifierAddr").value = address;
+        $("newVerifierPk").value = pk;
+        msg.className = "rpc-msg ok";
+        msg.textContent = `Yeni 0-ETH Verifier üretildi: ${address}. Önce "Key Kopyala" ile Cloudflare VERIFIER_PRIVATE_KEY için kenara al, sonra "Kontrata Tanıt" butonuna bas!`;
+      } catch (e) {
+        msg.className = "rpc-msg err";
+        msg.textContent = `Anahtar üretilemedi: ${e.message || e}`;
+      }
+    });
+
+    $("toggleVerifierPkBtn").addEventListener("click", () => {
+      const inp = $("newVerifierPk");
+      const show = inp.type === "password";
+      inp.type = show ? "text" : "password";
+      $("toggleVerifierPkBtn").textContent = show ? "Gizle" : "Göster";
+    });
+
+    $("copyVerifierPkBtn").addEventListener("click", async () => {
+      const pk = $("newVerifierPk").value.trim();
+      if (!pk) {
+        $("verifierMsg").className = "rpc-msg err";
+        $("verifierMsg").textContent = "Önce '0-ETH Anahtar Üret' butonuna bas.";
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(pk);
+        $("copyVerifierPkBtn").textContent = "Kopyalandı!";
+        setTimeout(() => { $("copyVerifierPkBtn").textContent = "Key Kopyala"; }, 1600);
+      } catch (_) {
+        $("newVerifierPk").type = "text";
+        $("toggleVerifierPkBtn").textContent = "Gizle";
+        $("newVerifierPk").focus();
+        $("newVerifierPk").select();
+        $("verifierMsg").className = "rpc-msg ok";
+        $("verifierMsg").textContent = "iOS pano izni engelledi — anahtar kutuda açıldı, üstüne basılı tutup kopyalayabilirsin.";
+      }
+    });
+
+    $("setVerifierBtn").addEventListener("click", async () => {
+      const msg = $("verifierMsg");
+      const newAddr = $("newVerifierAddr").value.trim();
+      if (!/^0x[a-fA-F0-9]{40}$/.test(newAddr)) {
+        msg.className = "rpc-msg err";
+        msg.textContent = "Geçerli bir 0x... Verifier adresi üret veya yapıştır.";
+        return;
+      }
+      if (!window.ethereum) {
+        msg.className = "rpc-msg err";
+        msg.textContent = "Coinbase Wallet tarayıcısından bağlanmalısın.";
+        return;
+      }
+      try {
+        msg.className = "rpc-msg";
+        msg.textContent = "Base ağı kontrol ediliyor ve Coinbase Wallet onayı bekleniyor...";
+        try { await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: "0x2105" }] }); } catch (_) {}
+        const [from] = await window.ethereum.request({ method: "eth_requestAccounts" });
+        // setVerifier(address) selector = 0x5437988d
+        const data = "0x5437988d" + newAddr.slice(2).toLowerCase().padStart(64, "0");
+        const txHash = await window.ethereum.request({
+          method: "eth_sendTransaction",
+          params: [{ from, to: LIVE_BASE.giftVault, data }]
+        });
+        msg.className = "rpc-msg ok";
+        msg.textContent = `setVerifier işlemi gönderildi! Tx: ${txHash} — 5 sn sonra yeni Verifier aktif olacak. Şimdi Cloudflare Worker'a VERIFIER_PRIVATE_KEY ekle!`;
+        setTimeout(loadCurrentVerifier, 5000);
+      } catch (e) {
+        msg.className = "rpc-msg err";
+        msg.textContent = `setVerifier iptal / hata: ${e.message || e}`;
+      }
+    });
+
+    function randomIntInclusive(min, max) {
+      if (max <= min) return min;
+      const span = max - min + 1;
+      const arr = new Uint32Array(1);
+      crypto.getRandomValues(arr);
+      return min + (arr[0] % span);
+    }
+
+    function parseBatchAddresses() {
+      const raw = $("batchAddrInput").value || "";
+      const matches = raw.match(/0x[a-fA-F0-9]{40}/g) || [];
+      const unique = [];
+      const seen = new Set();
+      for (const a of matches) {
+        const low = a.toLowerCase();
+        if (!seen.has(low) && low !== "0x0000000000000000000000000000000000000000") {
+          seen.add(low);
+          unique.push(a);
+        }
+      }
+      const amt = Math.max(1, Math.floor(Number($("batchAmountInput").value) || 200));
+      const spread = Math.max(0, Math.floor(Number($("batchSpreadInput").value) || 0));
+      const minAmt = Math.max(1, amt - spread);
+      const maxAmt = amt + spread;
+      const rangeTxt = spread > 0 ? `${minAmt}–${maxAmt}` : `${amt}`;
+      $("batchSummaryLabel").textContent = `${unique.length} geçerli adres · kişi başı ${rangeTxt} $NTCH (~${(unique.length * amt).toLocaleString("tr-TR")} $NTCH)`;
+      return { unique, amt, spread, minAmt, maxAmt };
+    }
+
+    $("batchAddrInput").addEventListener("input", parseBatchAddresses);
+    $("batchAmountInput").addEventListener("input", parseBatchAddresses);
+    $("batchSpreadInput").addEventListener("input", parseBatchAddresses);
+
+    $("batchCleanBtn").addEventListener("click", () => {
+      const { unique, amt, spread, minAmt, maxAmt } = parseBatchAddresses();
+      $("batchAddrInput").value = unique.join("\n");
+      $("batchMsg").className = "rpc-msg ok";
+      const rangeTxt = spread > 0 ? `${minAmt}–${maxAmt} $NTCH rastgele` : `${amt} $NTCH sabit`;
+      $("batchMsg").textContent = `${unique.length} benzersiz 0x adresi temizlendi (${rangeTxt} · tahmini toplam ~${(unique.length * amt).toLocaleString("tr-TR")} $NTCH).`;
+    });
+
+    $("batchSendBtn").addEventListener("click", async () => {
+      const { unique, minAmt, maxAmt } = parseBatchAddresses();
+      const msg = $("batchMsg");
+      const log = $("batchLog");
+      if (!unique.length) {
+        msg.className = "rpc-msg err";
+        msg.textContent = "Önce en az 1 geçerli 0x... Base/EVM adresi yapıştır.";
+        return;
+      }
+      if (!window.ethereum) {
+        msg.className = "rpc-msg err";
+        msg.textContent = "Coinbase Wallet tarayıcısından açmalısın.";
+        return;
+      }
+      $("batchSendBtn").disabled = true;
+      log.innerHTML = "";
+      try {
+        try { await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: "0x2105" }] }); } catch (_) {}
+        const [from] = await window.ethereum.request({ method: "eth_requestAccounts" });
+        let sent = 0;
+        let totalNtchSent = 0;
+        for (let i = 0; i < unique.length; i++) {
+          const to = unique[i];
+          const chosenAmt = randomIntInclusive(minAmt, maxAmt);
+          const weiHex = (BigInt(chosenAmt) * (10n ** 18n)).toString(16).padStart(64, "0");
+          msg.className = "rpc-msg";
+          msg.textContent = `[${i + 1}/${unique.length}] ${shortAddr(to)} adresine ${chosenAmt} $NTCH gönderiliyor — Coinbase Wallet'ta onayla...`;
+          // ERC20 transfer(address,uint256) selector = 0xa9059cbb
+          const data = "0xa9059cbb" + to.slice(2).toLowerCase().padStart(64, "0") + weiHex;
+          const txHash = await window.ethereum.request({
+            method: "eth_sendTransaction",
+            params: [{ from, to: LIVE_BASE.token, data }]
+          });
+          sent++;
+          totalNtchSent += chosenAmt;
+          const safeTx = /^0x[a-fA-F0-9]{64}$/.test(String(txHash || "")) ? txHash : "";
+          const row = document.createElement("div");
+          row.style.color = "var(--buy)";
+          row.innerHTML = safeTx
+            ? `✓ ${i + 1}. ${to} → <b>${chosenAmt} $NTCH</b> · <a href="https://base.blockscout.com/tx/${safeTx}" target="_blank" rel="noreferrer" style="color:inherit;text-decoration:underline;">Blockscout Tx</a>`
+            : `✓ ${i + 1}. ${to} → <b>${chosenAmt} $NTCH</b> gönderildi`;
+          log.appendChild(row);
+        }
+        msg.className = "rpc-msg ok";
+        msg.textContent = `Tamamlandı! ${sent}/${unique.length} adrese rastgele (${minAmt}–${maxAmt}) toplam ${totalNtchSent.toLocaleString("tr-TR")} $NTCH gönderildi!`;
+      } catch (e) {
+        msg.className = "rpc-msg err";
+        msg.textContent = `Gönderim durduruldu / hata: ${e.message || e}`;
+      } finally {
+        $("batchSendBtn").disabled = false;
+      }
+    });
+
+    const X_HUMAN_REPLIES = {
+      builder: [
+        "Love seeing people actually ship real code on Base instead of just talking about it. I built a small open source project here for solo devs sitting between 5 and 100 GitHub stars, dropped a quick clip below.",
+        "This is why Base feels different right now, people are shipping actual tools again. Been working on a tiny MIT open source thing on Base for early 5 to 100 star repos, shared a short intro below.",
+        "Super clean build. I am tinkering solo on Base too with an open source project for small GitHub repos before VCs ever notice them, curious what you think.",
+        "Respect for shipping in public on Base. Built a small open source project for indie devs in that quiet 5 to 100 star phase on GitHub, quick video below if you are curious."
+      ],
+      ecosystem: [
+        "Base really is the easiest chain to ship a solo idea on without raising a dime. Just launched a small open source project for 5 to 100 star GitHub builders here, quick intro below.",
+        "Quiet builders on Base are carrying the whole cycle right now. Made a small open source project specifically for devs stuck in that early 5 to 100 star stage on GitHub, short demo below.",
+        "Low fees make weird small experiments actually possible again. Built a tiny Base project where early GitHub devs verify their repo and claim 1 token per star, short clip below.",
+        "Honestly the builder energy on Base right now is unmatched. Shipped a small MIT open source protocol here for early indie GitHub repos, shared a quick walkthrough below."
+      ],
+      official: [
+        "Shipping solo on Base this week and it still surprises me how smooth deploying and verifying everything is. Built an open source project for early 5 to 100 star GitHub repos, quick demo below.",
+        "Built a small open source experiment on Base for solo GitHub developers between 5 and 100 stars who have zero VC backing. Still early, would love any honest feedback.",
+        "Just deployed my first full open source Solidity protocol on Base for indie GitHub builders between 5 and 100 stars. Put a quick walkthrough video below if anyone wants to check it out."
+      ],
+      token: [
+        "Refreshing to see real talk on Base instead of copy paste rugs. Everything I shipped for NOTCH is fixed supply, 0% tax, locked Solidity vaults, and built for small GitHub builders, short intro below.",
+        "Got tired of zero utility launches so I built a tiny MIT open source Base token strictly for 5 to 100 star indie GitHub devs with locked vaults and a 15% burn. Quick clip below if you want to poke at the contracts.",
+        "This is why I locked 90% of supply in Solidity vaults and made every contract MIT open source on Base. Built it for small 5 to 100 star GitHub repos, quick demo below."
+      ],
+      turkish: [
+        "Base tarafında gerçekten bir şeyler üretenleri görmek çok güzel. Ben de 5 ile 100 yıldız arası tek başına kod yazan GitHub geliştiricileri için açık kaynak ufak bir proje çıkardım, aşağıda kısa videosu var göz atmak istersen.",
+        "Tam olarak bu yüzden kendi projemi Base ağında çıkardım, işlem ücretleri düşük olunca ufak deneyler gerçekten mümkün oluyor. Erken aşama indie GitHub repoları için açık kaynak bir protokol yazdım, aşağıda kısa özeti var.",
+        "Kopyala yapıştır projelerden sıkıldığım için tamamen açık kaynak ve kilitli kasalı ufak bir Base projesi geliştirdim. Sadece 5 ile 100 yıldız arası bağımsız geliştiricilere odaklı, aşağıda kısa tanıtımı var fikirlerini duymak isterim."
+      ]
+    };
+    const xReplyIdx = { builder: 0, ecosystem: 0, official: 0, token: 0, turkish: 0 };
+    function rollXReply() {
+      const vibe = $("xReplyVibe").value;
+      const list = X_HUMAN_REPLIES[vibe] || X_HUMAN_REPLIES.builder;
+      $("xReplyOut").value = list[xReplyIdx[vibe] % list.length];
+      xReplyIdx[vibe]++;
+    }
+    $("xReplyVibe").addEventListener("change", rollXReply);
+    $("xReplyRollBtn").addEventListener("click", rollXReply);
+    $("xReplyCopyBtn").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText($("xReplyOut").value);
+        $("xReplyCopyBtn").textContent = "Kopyalandı!";
+        setTimeout(() => { $("xReplyCopyBtn").textContent = "Kopyala"; }, 1400);
+      } catch (_) {
+        $("xReplyOut").select();
+      }
+    });
+    rollXReply();
+
+    function lockAdminPanel() {
+      sessionStorage.removeItem(ADMIN_SESSION_KEY);
+      $("adminShell").style.display = "none";
+      $("adminGate").style.display = "flex";
+      $("gateStatus").className = "gate-status";
+      $("gateStatus").textContent = "Oturum kilitlendi.";
+    }
+
+    async function authenticateAdmin() {
+      const st = $("gateStatus");
+      if (!window.ethereum) {
+        st.className = "gate-status err";
+        st.textContent = "Web3 cüzdan bulunamadı. iPhone Coinbase Wallet tarayıcısından veya masaüstü Coinbase Wallet eklentisinden aç.";
+        return;
+      }
+      st.className = "gate-status";
+      st.textContent = "Cüzdan bağlanıyor ve Base Mainnet kontrat sahibi doğrulanıyor...";
+      try {
+        const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+        const connected = (accounts && accounts[0] || "").toLowerCase();
+        if (!/^0x[a-f0-9]{40}$/.test(connected)) throw new Error("Geçerli cüzdan adresi alınamadı");
+
+        const onChainOwner = await fetchOnChainOwner();
+        if (connected !== onChainOwner) {
+          st.className = "gate-status err";
+          st.textContent = `Erişim Reddedildi: Bağlı cüzdan (${shortAddr(connected)}) BuilderGiftVault sahibi değil.`;
+          return;
+        }
+
+        st.textContent = "Kontrat sahibi doğrulandı! Ücretsiz admin oturum imzasını onayla...";
+        const nonce = Math.random().toString(36).slice(2, 10);
+        const msg = `NOTCH Admin Panel Oturumu\nOwner: ${connected}\nVault: ${LIVE_BASE.giftVault}\nNonce: ${nonce}`;
+        const sig = await window.ethereum.request({
+          method: "personal_sign",
+          params: [toHexUtf8(msg), connected]
+        });
+        if (!sig || typeof sig !== "string" || !sig.startsWith("0x")) {
+          throw new Error("İmza doğrulaması tamamlanmadı");
+        }
+
+        sessionStorage.setItem(ADMIN_SESSION_KEY, connected);
+        st.className = "gate-status ok";
+        st.textContent = "Admin doğrulandı, panel açılıyor...";
+        unlockAdminPanel(connected);
+      } catch (err) {
+        st.className = "gate-status err";
+        st.textContent = `Giriş başarısız: ${err.message || err}`;
+      }
+    }
+
+    $("adminUnlockBtn").addEventListener("click", authenticateAdmin);
+    $("lockAdminBtn").addEventListener("click", lockAdminPanel);
+
+    // Auto-resume verified admin session only if the same owner wallet is still connected
+    (async () => {
+      const saved = sessionStorage.getItem(ADMIN_SESSION_KEY);
+      if (!saved || !window.ethereum) return;
+      try {
+        const accs = await window.ethereum.request({ method: "eth_accounts" });
+        const active = (accs && accs[0] || "").toLowerCase();
+        if (active && active === saved) {
+          const onChainOwner = await fetchOnChainOwner();
+          if (active === onChainOwner) unlockAdminPanel(active);
+          else sessionStorage.removeItem(ADMIN_SESSION_KEY);
+        }
+      } catch (_) {}
+    })();
+  </script>
+</body>
+</html>

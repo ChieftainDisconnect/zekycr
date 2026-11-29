@@ -1,0 +1,5 @@
+# Exclude static web/ HTML & CSS assets from GitHub Linguist so Solidity is the primary language
+web/* linguist-vendored=true linguist-detectable=false
+web/** linguist-vendored=true linguist-detectable=false
+*.html linguist-vendored=true linguist-detectable=false
+*.css linguist-vendored=true linguist-detectable=false
